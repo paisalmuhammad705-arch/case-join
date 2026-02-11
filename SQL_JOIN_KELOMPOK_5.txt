@@ -1,0 +1,183 @@
+
+USER@THERAID c:\xamppw
+# mysql -u root -p
+Enter password:
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 13
+Server version: 10.4.32-MariaDB mariadb.org binary distribution
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> show databases;\
++--------------------+
+| Database           |
++--------------------+
+| db_sekolah         |
+| db_tka_2026        |
+| db_universitas     |
+| information_schema |
+| lat_join           |
+| lat_toko           |
+| mysql              |
+| performance_schema |
+| phpmyadmin         |
+| test               |
++--------------------+
+10 rows in set (0.017 sec)
+
+MariaDB [(none)]> create database perpustakaan;
+Query OK, 1 row affected (0.011 sec)
+
+MariaDB [(none)]> use perpustakaan;
+Database changed
+MariaDB [perpustakaan]>  create table anggota(
+    ->      id int(10) primary key,
+    ->      nama varchar(30),
+    ->      kelas varchar(30) ,
+    ->      alamat text );
+Query OK, 0 rows affected (0.096 sec)
+
+MariaDB [perpustakaan]> create table buku(
+    -> id int(10) primary key,
+    -> judul varchar(30),
+    -> kategori varchar(30),
+    -> penulis varchar(30) );
+Query OK, 0 rows affected (0.019 sec)
+
+MariaDB [perpustakaan]> create table peminjaman(
+    -> id int(10) primary key,
+    -> id_anggota int(10),
+    -> id_buku int(10),
+    -> tgl_pinjam date,
+    -> status varchar(30));
+Query OK, 0 rows affected (0.022 sec)
+
+MariaDB [perpustakaan]> select * from anggota;
+Empty set (0.020 sec)
+
+MariaDB [perpustakaan]> insert into anggota values(1,'Rido','XI RPL 1','Bogor');
+Query OK, 1 row affected (0.014 sec)
+
+
+MariaDB [perpustakaan]> insert into anggota values
+    ->  (2,'Siti','XI RPL 1','Bandung'),
+    ->  (3,'Ando','XI RPL 2','Bogor'),
+    ->  (4,'Siti','XI RPL 2','Bandung');
+Query OK, 3 rows affected (0.004 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [perpustakaan]>  insert into buku values
+    -> (1,'Laskar Pelangi','Novel','Andrea Hirata'),
+    -> (2,'Matematika Dasar','Pendidikan','Budi Santoso'),
+    -> (3,'Sejarah Indonesia','Sejarah','Anwar');
+Query OK, 3 rows affected (0.013 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [perpustakaan]> insert into peminjaman values
+    -> (1, 1, 1,'2026-02-01','Dipinjam'),
+    -> (2, 2, 2,'2026-02-02','Kembali'),
+    -> (3, 3, 3,'2026-02-03','Dipinjam');
+Query OK, 3 rows affected (0.011 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+MariaDB [perpustakaan]> select * from anggota;
++----+------+----------+---------+
+| id | nama | kelas    | alamat  |
++----+------+----------+---------+
+|  1 | Rido | XI RPL 1 | Bogor   |
+|  2 | Siti | XI RPL 1 | Bandung |
+|  3 | Ando | XI RPL 2 | Bogor   |
+|  4 | Siti | XI RPL 2 | Bandung |
++----+------+----------+---------+
+4 rows in set (0.002 sec)
+
+MariaDB [perpustakaan]> select * from buku;
++----+-------------------+------------+---------------+
+| id | judul             | kategori   | penulis       |
++----+-------------------+------------+---------------+
+|  1 | Laskar Pelangi    | Novel      | Andrea Hirata |
+|  2 | Matematika Dasar  | Pendidikan | Budi Santoso  |
+|  3 | Sejarah Indonesia | Sejarah    | Anwar         |
++----+-------------------+------------+---------------+
+3 rows in set (0.001 sec)
+
+MariaDB [perpustakaan]> select * from peminjaman;
++----+------------+---------+------------+----------+
+| id | id_anggota | id_buku | tgl_pinjam | status   |
++----+------------+---------+------------+----------+
+|  1 |          1 |       1 | 2026-02-01 | Dipinjam |
+|  2 |          2 |       2 | 2026-02-02 | Kembali  |
+|  3 |          3 |       3 | 2026-02-03 | Dipinjam |
++----+------------+---------+------------+----------+
+3 rows in set (0.001 sec)
+
+MariaDB [perpustakaan]> SELECT anggota.nama,
+    ->             buku.judul,
+    ->             peminjaman.status
+    ->      FROM peminjaman
+    ->      INNER JOIN anggota
+    ->          ON peminjaman.id_anggota = anggota.id
+    ->      INNER JOIN buku
+    ->          ON peminjaman.id_buku = buku.id;
++------+-------------------+----------+
+| nama | judul             | status   |
++------+-------------------+----------+
+| Rido | Laskar Pelangi    | Dipinjam |
+| Siti | Matematika Dasar  | Kembali  |
+| Ando | Sejarah Indonesia | Dipinjam |
++------+-------------------+----------+
+3 rows in set (0.005 sec)
+
+MariaDB [perpustakaan]>
+
+
+MariaDB [perpustakaan]> select anggota.nama , buku.judul from anggota LEFT JOIN buku ON anggota.id = buku.id ;
++------+-------------------+
+| nama | judul             |
++------+-------------------+
+| Rido | Laskar Pelangi    |
+| Siti | Matematika Dasar  |
+| Ando | Sejarah Indonesia |
+| Siti | NULL              |
++------+-------------------+
+4 rows in set (0.016 sec)
+
+MariaDB [perpustakaan]> select buku.judul, anggota.nama, peminjaman.status
+    ->      from buku
+    ->      left join peminjaman
+    ->      on buku.id = peminjaman.id_buku
+    ->      left join anggota
+    ->      on anggota.id = peminjaman.id_anggota
+    ->      union
+    ->      select buku.judul, anggota.nama, peminjaman.status
+    ->      from buku
+    ->      right join peminjaman
+    ->      on buku.id = peminjaman.id_buku
+    ->      right join anggota
+    ->      on anggota.id = peminjaman.id_anggota;
++-------------------+------+----------+
+| judul             | nama | status   |
++-------------------+------+----------+
+| Laskar Pelangi    | Rido | Dipinjam |
+| Matematika Dasar  | Siti | Kembali  |
+| Sejarah Indonesia | Ando | Dipinjam |
+| NULL              | Siti | NULL     |
++-------------------+------+----------+
+4 rows in set (0.023 sec)
+
+
+MariaDB [perpustakaan]> select  buku.judul , peminjaman.status from buku LEFT JOIN peminjaman ON buku.id = peminjaman.id ;
++-------------------+----------+
+| judul             | status   |
++-------------------+----------+
+| Laskar Pelangi    | Dipinjam |
+| Matematika Dasar  | Kembali  |
+| Sejarah Indonesia | Dipinjam |
++-------------------+----------+
+3 rows in set (0.009 sec)
+
+
+
+
